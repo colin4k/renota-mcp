@@ -23,7 +23,7 @@ AI client  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  Chro
    ```
 
    > Not on npm yet, or running your own fork? Use
-   > `git clone https://github.com/we-renota/renota-mcp && npm install && npm run build && node dist/cli.js init`
+   > `git clone https://github.com/colin4k/renota-mcp && npm install && npm run build && node dist/cli.js init`
 
    You will see something like:
 

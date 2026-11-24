@@ -25,7 +25,7 @@ AI 客户端  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  C
    ```
 
    > 还没发布到 npm、或想跑自己改过的源码时：
-   > `git clone https://github.com/we-renota/renota-mcp && npm install && npm run build && node dist/cli.js init`
+   > `git clone https://github.com/colin4k/renota-mcp && npm install && npm run build && node dist/cli.js init`
 
    ```
    [renota-mcp] 配对 token（粘贴到扩展设置「本地 Agent 访问」里）： rmk_2Fq...

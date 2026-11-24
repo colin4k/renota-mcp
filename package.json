@@ -24,7 +24,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/we-renota/renota-mcp.git"
+    "url": "git+https://github.com/colin4k/renota-mcp.git"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
