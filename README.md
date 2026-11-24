@@ -19,8 +19,11 @@ AI client  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  Chro
 1. Run the server once. It creates `~/.renota-mcp/config.json` and prints a pairing token:
 
    ```bash
-   npx -y renota-mcp
+   npx -y renota-mcp init
    ```
+
+   > Not on npm yet, or running your own fork? Use
+   > `git clone https://github.com/we-renota/renota-mcp && npm install && npm run build && node dist/cli.js init`
 
    You will see something like:
 
