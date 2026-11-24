@@ -2,6 +2,7 @@
 /**
  * renota-mcp 入口。
  *
+ *   renota-mcp init            生成配置并打印配对 token，然后退出
  *   renota-mcp                 stdio 传输（Claude Desktop / Claude Code / DSH）
  *   renota-mcp --http          Streamable HTTP（Cursor 等）
  *   renota-mcp token           打印配对 token
@@ -25,10 +26,11 @@ interface Options {
   token?: string;
   help: boolean;
   printToken: boolean;
+  init: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { http: false, help: false, printToken: false };
+  const options: Options = { http: false, help: false, printToken: false, init: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]!;
     switch (arg) {
@@ -54,6 +56,9 @@ function parseArgs(argv: string[]): Options {
       case "token":
         options.printToken = true;
         break;
+      case "init":
+        options.init = true;
+        break;
       case "-h":
       case "--help":
         options.help = true;
@@ -70,6 +75,7 @@ function printHelp(): void {
   process.stdout.write(`renota-mcp ${VERSION} — 让 AI agent 读取 Renota Chrome 扩展的知识库
 
 用法：
+  renota-mcp init             生成配置并打印配对 token（第一次用跑这个）
   renota-mcp                  以 stdio 传输运行（Claude Desktop / Claude Code / DSH）
   renota-mcp --http           以 Streamable HTTP 传输运行，监听 http://127.0.0.1:<port>/mcp
   renota-mcp token            打印配对 token（粘贴到扩展设置里）
@@ -99,6 +105,29 @@ async function main(): Promise<void> {
       return;
     }
     process.stdout.write(`${token}\n`);
+    return;
+  }
+
+  if (options.init) {
+    const { config, created } = loadOrCreateConfig();
+    const port = options.port ?? config.port;
+    process.stdout.write(
+      [
+        created ? `已生成配置 ${configPath()}` : `配置已存在 ${configPath()}`,
+        "",
+        "配对 token（稍后贴进扩展设置）：",
+        `  ${config.token}`,
+        "",
+        "接下来：",
+        `  1. 打开 Renota 扩展设置，勾上「本地 Agent 访问」，端口填 ${port}，粘贴上面的 token`,
+        "  2. 把 renota-mcp 加进你的 AI 客户端（README 里有各家配置）",
+        "",
+        "启动服务：",
+        "  renota-mcp               stdio 传输，给 Claude Desktop / Claude Code",
+        `  renota-mcp --http        Streamable HTTP，http://127.0.0.1:${port}/mcp`,
+        "",
+      ].join("\n"),
+    );
     return;
   }
 

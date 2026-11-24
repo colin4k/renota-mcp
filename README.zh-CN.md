@@ -18,10 +18,10 @@ AI 客户端  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  C
 
 ## 三步接入
 
-1. 先跑一次。它会生成 `~/.renota-mcp/config.json` 并打印一个配对 token：
+1. 先跑一次初始化。它会生成 `~/.renota-mcp/config.json` 并打印一个配对 token：
 
    ```bash
-   npx -y renota-mcp
+   npx -y renota-mcp init
    ```
 
    ```
@@ -118,6 +118,7 @@ token 存在 `~/.renota-mcp/config.json`，权限 `0600`，只有你自己能读
 | `--http` | 同时在 `--port` 上提供 Streamable HTTP 的 MCP |
 | `--port <n>` | 首选端口（默认 `9320`；被占用时依次试后面 9 个） |
 | `--token <t>` | 用这个 token，而不是配置文件里的 |
+| `renota-mcp init` | 生成配置并打印配对 token，然后退出 |
 | `renota-mcp token` | 打印当前配对 token |
 
 环境变量：`RENOTA_MCP_HOME`（配置目录）、`RENOTA_MCP_PORT`、`RENOTA_MCP_TOKEN`。
