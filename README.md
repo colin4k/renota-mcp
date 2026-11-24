@@ -16,14 +16,24 @@ AI client  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  Chro
 
 ## Quick start
 
-1. Run the server once. It creates `~/.renota-mcp/config.json` and prints a pairing token:
+1. Build it from source and install it as a local command. It is not on npm, so compile it once (Node 20+):
 
    ```bash
-   npx -y renota-mcp init
+   git clone https://github.com/colin4k/renota-mcp ~/renota-mcp
+   cd ~/renota-mcp
+   npm install
+   npm run build
+   npm install -g .          # puts `renota-mcp` on your PATH
    ```
 
-   > Not on npm yet, or running your own fork? Use
-   > `git clone https://github.com/colin4k/renota-mcp && npm install && npm run build && node dist/cli.js init`
+   Then run the setup once — it creates `~/.renota-mcp/config.json` and prints a pairing token:
+
+   ```bash
+   renota-mcp init
+   ```
+
+   > Prefer not to install globally? Run `node ~/renota-mcp/dist/cli.js init`, and use
+   > `"command": "node"` with `"/Users/you/renota-mcp/dist/cli.js"` in every client config below.
 
    You will see something like:
 
@@ -48,8 +58,8 @@ AI client  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  Chro
 {
   "mcpServers": {
     "renota": {
-      "command": "npx",
-      "args": ["-y", "renota-mcp"]
+      "command": "renota-mcp",
+      "args": []
     }
   }
 }
@@ -58,7 +68,7 @@ AI client  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  Chro
 ### Claude Code
 
 ```bash
-claude mcp add renota -- npx -y renota-mcp
+claude mcp add renota -- renota-mcp
 ```
 
 ### Cursor
@@ -69,8 +79,8 @@ claude mcp add renota -- npx -y renota-mcp
 {
   "mcpServers": {
     "renota": {
-      "command": "npx",
-      "args": ["-y", "renota-mcp"]
+      "command": "renota-mcp",
+      "args": []
     }
   }
 }
@@ -82,14 +92,14 @@ claude mcp add renota -- npx -y renota-mcp
 
 ```toml
 [mcp_servers.renota]
-command = "npx"
-args = ["-y", "renota-mcp"]
+command = "renota-mcp"
+args = []
 ```
 
 ### Anything that speaks Streamable HTTP
 
 ```bash
-npx -y renota-mcp --http --port 9320
+renota-mcp --http --port 9320
 # MCP endpoint: http://127.0.0.1:9320/mcp
 ```
 

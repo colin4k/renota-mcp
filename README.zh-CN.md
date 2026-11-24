@@ -18,14 +18,24 @@ AI 客户端  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  C
 
 ## 三步接入
 
-1. 先跑一次初始化。它会生成 `~/.renota-mcp/config.json` 并打印一个配对 token：
+1. 从源码构建并装成本机命令。它还没有发布到 npm，所以要自己编译一次（Node 20+）：
 
    ```bash
-   npx -y renota-mcp init
+   git clone https://github.com/colin4k/renota-mcp ~/renota-mcp
+   cd ~/renota-mcp
+   npm install
+   npm run build
+   npm install -g .          # 让 renota-mcp 成为全局命令
    ```
 
-   > 还没发布到 npm、或想跑自己改过的源码时：
-   > `git clone https://github.com/colin4k/renota-mcp && npm install && npm run build && node dist/cli.js init`
+   然后跑一次初始化，生成 `~/.renota-mcp/config.json` 并打印配对 token：
+
+   ```bash
+   renota-mcp init
+   ```
+
+   > 不想全局安装，就用绝对路径跑：`node ~/renota-mcp/dist/cli.js init`。
+   > 之后所有客户端配置里的 `renota-mcp` 也相应换成 `node` + `/Users/you/renota-mcp/dist/cli.js`。
 
    ```
    [renota-mcp] 配对 token（粘贴到扩展设置「本地 Agent 访问」里）： rmk_2Fq...
@@ -48,8 +58,8 @@ AI 客户端  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  C
 {
   "mcpServers": {
     "renota": {
-      "command": "npx",
-      "args": ["-y", "renota-mcp"]
+      "command": "renota-mcp",
+      "args": []
     }
   }
 }
@@ -58,7 +68,7 @@ AI 客户端  ──stdio/HTTP──▶  renota-mcp  ──127.0.0.1──▶  C
 ### Claude Code
 
 ```bash
-claude mcp add renota -- npx -y renota-mcp
+claude mcp add renota -- renota-mcp
 ```
 
 ### Cursor
@@ -69,8 +79,8 @@ claude mcp add renota -- npx -y renota-mcp
 {
   "mcpServers": {
     "renota": {
-      "command": "npx",
-      "args": ["-y", "renota-mcp"]
+      "command": "renota-mcp",
+      "args": []
     }
   }
 }
@@ -82,14 +92,14 @@ claude mcp add renota -- npx -y renota-mcp
 
 ```toml
 [mcp_servers.renota]
-command = "npx"
-args = ["-y", "renota-mcp"]
+command = "renota-mcp"
+args = []
 ```
 
 ### 支持 Streamable HTTP 的客户端
 
 ```bash
-npx -y renota-mcp --http --port 9320
+renota-mcp --http --port 9320
 # MCP 地址：http://127.0.0.1:9320/mcp
 ```
 
