@@ -2,18 +2,18 @@
  * Streamable HTTP 传输：无状态模式。
  *
  * 每个 POST 建一个 McpServer + transport，处理完即弃。工具本身无状态，
- * 数据全部经本地桥从扩展取，所以不需要会话保持；这也避免了长时间空闲
- * 的会话表。GET（服务器推送）不提供，返回 405。
+ * 数据全部经本地桥从 Chrome / Zotero 取，所以不需要会话保持；这也避免了
+ * 长时间空闲的会话表。GET（服务器推送）不提供，返回 405。
  */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpServer } from "../mcp/server.js";
-import type { BridgeServer } from "../bridge/server.js";
+import type { SourceSet } from "../mcp/sources.js";
 import { log } from "../log.js";
 
 export function createHttpMcpHandler(
-  bridge: BridgeServer,
+  sources: SourceSet,
   version: string,
 ): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   return async (req, res) => {
@@ -23,7 +23,7 @@ export function createHttpMcpHandler(
       return;
     }
 
-    const server = createMcpServer(bridge, version);
+    const server = createMcpServer(sources, version);
     // 不传 sessionIdGenerator 即无状态模式（SDK 文档里写 undefined，等价）。
     const transport = new StreamableHTTPServerTransport({
       enableJsonResponse: true,

@@ -1,13 +1,14 @@
 /**
  * MCP 工具定义。与云端 MCP（`renota-cloud` 的 `/mcp`）保持同名同参，
  * 这样 Agent 的提示词和用户习惯可以在两边通用；差别只在数据源：
- * 这里读的是本机 Chrome 扩展的本地知识库，不需要登录、不需要订阅。
+ * 这里读的是本机 Chrome 扩展与 Zotero 插件各自的本地知识库（谁在线读谁），
+ * 不需要登录、不需要订阅。
  */
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { BridgeServer } from "../bridge/server.js";
 import { BridgeError } from "../bridge/server.js";
+import type { SourceSet } from "./sources.js";
 import { CLIP_ORIGINS, CLIP_TYPES } from "../bridge/protocol.js";
 import { log } from "../log.js";
 
@@ -25,7 +26,13 @@ function ok(payload: unknown): ToolResult {
 function fail(error: unknown): ToolResult {
   const message =
     error instanceof BridgeError
-      ? `${error.message}${error.code === "extension_offline" ? "\n\n排错：1) Chrome 是否在运行；2) 扩展设置里「本地 Agent 访问」是否开启；3) 扩展里的 token 是否与 ~/.renota-mcp/config.json 一致。" : ""}`
+      ? `${error.message}${
+          error.code === "client_offline"
+            ? ""
+            : error.code === "extension_offline"
+              ? "\n\n排错：1) Chrome 与 Zotero 是否在运行；2) 扩展的「本地 Agent 访问」、Zotero 的「本地 MCP 桥」是否开启；3) 两边的 token 是否与 ~/.renota-mcp/config.json 里的 chrome.token / zotero.token 一致。"
+              : ""
+        }`
       : error instanceof Error
         ? error.message
         : String(error);
@@ -65,13 +72,13 @@ const timeValue = z
   .optional()
   .describe("时间：`2026-01-31`、ISO 字符串或毫秒时间戳");
 
-export function registerTools(server: McpServer, bridge: BridgeServer): void {
+export function registerTools(server: McpServer, sources: SourceSet): void {
   server.registerTool(
     "search_knowledge",
     {
       title: "检索本地知识库",
       description:
-        "在用户本机 Chrome 扩展保存的知识库里做全文检索（中文按字、英文按词前缀）。" +
+        "在用户本机 Chrome 扩展与 Zotero 插件保存的知识库里做全文检索（中文按字、英文按词前缀）。" +
         "返回条目摘要与片段，不返回全文；需要完整正文时用 get_clip。检索无结果时可以换更少、更通用的关键词重试。",
       inputSchema: {
         query: z.string().min(1).describe("关键词或自然语言问题。停用词会被自动丢弃"),
@@ -85,7 +92,7 @@ export function registerTools(server: McpServer, bridge: BridgeServer): void {
     },
     async (args) => {
       try {
-        const result = await bridge.call("search", {
+        const result = await sources.call("search", {
           query: args.query,
           limit: args.limit ?? 10,
           ...(args.type ? { type: args.type } : {}),
@@ -112,7 +119,7 @@ export function registerTools(server: McpServer, bridge: BridgeServer): void {
     },
     async (args) => {
       try {
-        return ok(await bridge.call("get", { id: args.id }));
+        return ok(await sources.call("get", { id: args.id }));
       } catch (error) {
         return fail(error);
       }
@@ -133,7 +140,7 @@ export function registerTools(server: McpServer, bridge: BridgeServer): void {
       try {
         const before = parseTime(args.before);
         return ok(
-          await bridge.call("list", {
+          await sources.call("list", {
             limit: args.limit ?? 20,
             ...(before !== undefined ? { before } : {}),
           }),
@@ -153,7 +160,7 @@ export function registerTools(server: McpServer, bridge: BridgeServer): void {
     },
     async () => {
       try {
-        return ok(await bridge.call("overview", {}));
+        return ok(await sources.call("overview", {}));
       } catch (error) {
         return fail(error);
       }
@@ -165,15 +172,11 @@ export function registerTools(server: McpServer, bridge: BridgeServer): void {
     {
       title: "本地桥连接状态",
       description:
-        "排查用：返回 Chrome 扩展是否已连上本地桥、最近一次心跳时间、协议版本。检索报错时先看这个。",
+        "排查用：返回 Chrome 扩展与 Zotero 插件各自是否已连上本地桥、最近一次心跳时间、端口。检索报错时先看这个。",
       inputSchema: {},
     },
     async () => {
-      return ok({
-        connected: bridge.connected,
-        lastSeenAt: bridge.lastSeen || null,
-        port: bridge.boundPort,
-      });
+      return ok({ sources: sources.health() });
     },
   );
 }
