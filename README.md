@@ -1,5 +1,7 @@
 # renota-mcp
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/colin4k-renota-mcp-kq27ma?v=2cde8a13459dd7954269667ed10a6acb)](https://m8ven.ai/mcp/colin4k-renota-mcp-kq27ma?s=readme)
+
 A local [MCP](https://modelcontextprotocol.io) server that lets an AI agent read **your own Renota knowledge base** — the pages you clipped in Chrome and the annotations and notes you made in Zotero — without anything leaving your computer.
 
 Renota's cloud MCP (`https://api.renota.app/mcp`) is for subscribers and only sees what has been synced. This one is the free path: it talks to the Chrome extension and the Zotero plugin over the loopback interface, so it works with a local-only library and needs no account, no API key and no upload. Either side can be closed; the server reads whichever is running.
