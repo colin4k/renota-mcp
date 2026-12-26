@@ -1,6 +1,6 @@
 # renota-mcp
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/colin4k-renota-mcp-kq27ma?v=2cde8a13459dd7954269667ed10a6acb)](https://m8ven.ai/mcp/colin4k-renota-mcp-kq27ma?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/colin4k/renota-mcp)](https://m8ven.ai/mcp/colin4k/renota-mcp?s=readme)
 
 A local [MCP](https://modelcontextprotocol.io) server that lets an AI agent read **your own Renota knowledge base** — the pages you clipped in Chrome and the annotations and notes you made in Zotero — without anything leaving your computer.
 
