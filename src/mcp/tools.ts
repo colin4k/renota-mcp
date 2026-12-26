@@ -89,6 +89,12 @@ export function registerTools(server: McpServer, sources: SourceSet): void {
         until: timeValue,
         match: z.enum(["all", "any"]).optional().describe("all 要求全部词出现（默认），any 任一即可"),
       },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async (args) => {
       try {
@@ -116,6 +122,12 @@ export function registerTools(server: McpServer, sources: SourceSet): void {
       inputSchema: {
         id: z.string().min(1).describe("条目 id，来自 search_knowledge / list_recent 的结果"),
       },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async (args) => {
       try {
@@ -134,6 +146,12 @@ export function registerTools(server: McpServer, sources: SourceSet): void {
       inputSchema: {
         limit: z.number().int().min(1).max(50).optional().describe("返回条数，默认 20"),
         before: timeValue.describe("只取这个时间之前更新的条目"),
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
       },
     },
     async (args) => {
@@ -157,6 +175,12 @@ export function registerTools(server: McpServer, sources: SourceSet): void {
       title: "知识库概览",
       description: "条目总数、类型分布、来源域名 Top 8 与时间范围。用来判断知识库是否为空、主要存了什么。",
       inputSchema: {},
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async () => {
       try {
@@ -174,6 +198,12 @@ export function registerTools(server: McpServer, sources: SourceSet): void {
       description:
         "排查用：返回 Chrome 扩展与 Zotero 插件各自是否已连上本地桥、最近一次心跳时间、端口。检索报错时先看这个。",
       inputSchema: {},
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async () => {
       return ok({ sources: sources.health() });
